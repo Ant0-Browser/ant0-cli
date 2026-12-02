@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ant0/mcp':
-        specifier: 0.3.22-beta.8
-        version: 0.3.22-beta.8
+        specifier: 0.3.22-beta.9
+        version: 0.3.22-beta.9
       commander:
         specifier: 15.0.0
         version: 15.0.0
@@ -39,9 +39,9 @@ importers:
 
 packages:
 
-  '@ant0/mcp@0.3.22-beta.8':
-    resolution: {integrity: sha512-IH37QDFMgPuvjhsTYx6NFnorO+RdIUGPMI4yTX9z0y8XjM1EswaY9+SysguQSYpFX4pWbAJglRHFq2nw8cxU4w==}
-    engines: {node: '>=24', pnpm: '>=10'}
+  '@ant0/mcp@0.3.22-beta.9':
+    resolution: {integrity: sha512-Q04WDeSf5NsAFQCBESQ4jeNDOXvLojE/VYCDTGSvpJmGbbH460dkf9HmPuOcI0ldmyukNzntDNiAvpP/lEORGg==}
+    engines: {node: '>=22', pnpm: '>=10'}
     hasBin: true
 
   '@babel/code-frame@7.29.7':
@@ -681,7 +681,7 @@ packages:
 
 snapshots:
 
-  '@ant0/mcp@0.3.22-beta.8':
+  '@ant0/mcp@0.3.22-beta.9':
     dependencies:
       '@modelcontextprotocol/server': 2.4.0
       jose: 6.2.15
