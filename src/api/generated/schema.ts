@@ -628,6 +628,8 @@ export interface paths {
             timeout_s?: number;
             /** Format: uuid */
             conflict_profile_id?: string;
+            /** @description Override the saved headless setting for this run. */
+            headless?: boolean;
           };
         };
       };
@@ -9846,7 +9848,7 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     ApiError: {
-      /** @description Namespaced, client-stable code: validation_failed, unauthorized, not_found, profile.not_found, profile.name_taken, profile.ambiguous_name, profile.already_running, profile.not_running, profile.running, profile.folder_in_use, profile.folder_denied, profile.trashed, profile.not_trashed, proxy.not_found, proxy.in_use, proxy.change_ip_failed, proxy.change_ip_refused, proxy.unreachable, browser.not_found, browser.not_installed, browser.in_use, browser.install_failed, browser.store_unavailable, browser.download_interrupted, browser.checksum_mismatch, job.not_found, identity.generation_failed, identity.model_unavailable, identity.platform_not_ready, identity.platform_unavailable, identity.change_pending, identity.combo_disabled, launch.failed, launch.timeout, launch.sandbox_unavailable, cookies.invalid, cookies.cdp_failed, cookies.too_large, extension.not_found, extension.invalid, extension.in_use, extension.exists, storage.full, storage.readonly, storage.io, internal; account and licence: auth.invalid_credentials, auth.totp_required, auth.totp_invalid, auth.email_unverified, auth.rate_limited, device.limit, device.unknown, device.kx_conflict, device.fingerprint_unavailable, licence.required, licence.expired, licence.offline, licence.profile_limit, licence.feature, licence.invalid, workspace.suspended, workspace.lapsed, profile.locked, ticket.invalid, engine.grant_denied, engine.activation_required (Free benefit not yet activated: a normal state, show an activation step), engine.unavailable. */
+      /** @description Namespaced, client-stable code: validation_failed, unauthorized, not_found, profile.not_found, profile.name_taken, profile.ambiguous_name, profile.already_running, profile.not_running, profile.running, profile.folder_in_use, profile.folder_denied, profile.trashed, profile.not_trashed, proxy.not_found, proxy.in_use, proxy.change_ip_failed, proxy.change_ip_refused, proxy.unreachable, proxy.geo_unavailable, browser.not_found, browser.not_installed, browser.in_use, browser.install_failed, browser.store_unavailable, browser.download_interrupted, browser.checksum_mismatch, job.not_found, identity.generation_failed, identity.model_unavailable, identity.platform_not_ready, identity.platform_unavailable, identity.change_pending, identity.combo_disabled, launch.failed, launch.timeout, launch.sandbox_unavailable, cookies.invalid, cookies.cdp_failed, cookies.too_large, extension.not_found, extension.invalid, extension.in_use, extension.exists, storage.full, storage.readonly, storage.io, internal; account and licence: auth.invalid_credentials, auth.totp_required, auth.totp_invalid, auth.email_unverified, auth.rate_limited, device.limit, device.unknown, device.kx_conflict, device.fingerprint_unavailable, licence.required, licence.expired, licence.offline, licence.profile_limit, licence.feature, licence.invalid, workspace.suspended, workspace.lapsed, profile.locked, ticket.invalid, engine.grant_denied, engine.activation_required (Free benefit not yet activated: a normal state, show an activation step), engine.unavailable. */
       error: string;
       message: string;
       /** @description Ajv issues for validation_failed; `{ code, path }` for storage.*; `{ code }` (the daemon-side install code) for browser.* install failures. */
@@ -9970,6 +9972,7 @@ export interface components {
       | components["schemas"]["Ant0EventSyncConflict"]
       | components["schemas"]["Ant0EventTeamChanged"]
       | components["schemas"]["Ant0EventBetaChannel"]
+      | components["schemas"]["Ant0EventHumanRequest"]
       | components["schemas"]["Ant0EventDaemonLog"];
     /** Format: date-time */
     Ant0EventAt: string;
@@ -10139,6 +10142,19 @@ export interface components {
       type: "Ant0EventBetaChannel";
       /** @enum {unknown} */
       channel: "stable" | "beta";
+      at: components["schemas"]["Ant0EventAt"];
+    };
+    /** @description A hand-off request to the person (human.requested) or its end (human.resolved). Ids and kind only; the reason is fetched over the API. */
+    Ant0EventHumanRequest: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "Ant0EventHumanRequest";
+      request_id: string;
+      profile_id: string;
+      /** @enum {unknown} */
+      kind: "human" | "approval";
       at: components["schemas"]["Ant0EventAt"];
     };
     Ant0EventDaemonLog: {
@@ -10397,7 +10413,7 @@ export interface components {
       runtime: components["schemas"]["Session"] | null;
       deleted_at: string | null;
       /**
-       * @description OS persona the browser presents: `overrides.platform` (passed to the engine as `--fingerprint-platform`), else the OS of the persisted synthetic/captured persona (`compatibility.os_family`, known once the identity has been previewed or launched); null when neither is known or the identity is native.
+       * @description OS the browser presents: `overrides.platform`, else the OS of the profile's saved identity (`compatibility.os_family`, known once the identity has been previewed or launched); null when neither is known or the identity is native.
        * @enum {null|string}
        */
       platform: "windows" | "linux" | "macos" | "android" | null;
@@ -10627,7 +10643,7 @@ export interface components {
       status: string | null;
       pinned: boolean;
       /**
-       * @description OS persona the browser presents: `overrides.platform` (passed to the engine as `--fingerprint-platform`), else the OS of the persisted synthetic/captured persona (`compatibility.os_family`, known once the identity has been previewed or launched); null when neither is known or the identity is native.
+       * @description OS the browser presents: `overrides.platform`, else the OS of the profile's saved identity (`compatibility.os_family`, known once the identity has been previewed or launched); null when neither is known or the identity is native.
        * @enum {null|string}
        */
       platform: "windows" | "linux" | "macos" | "android" | null;
@@ -10654,7 +10670,7 @@ export interface components {
       status: string | null;
       pinned: boolean;
       /**
-       * @description OS persona the browser presents: `overrides.platform` (passed to the engine as `--fingerprint-platform`), else the OS of the persisted synthetic/captured persona (`compatibility.os_family`, known once the identity has been previewed or launched); null when neither is known or the identity is native.
+       * @description OS the browser presents: `overrides.platform`, else the OS of the profile's saved identity (`compatibility.os_family`, known once the identity has been previewed or launched); null when neither is known or the identity is native.
        * @enum {null|string}
        */
       platform: "windows" | "linux" | "macos" | "android" | null;

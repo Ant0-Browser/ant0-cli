@@ -633,7 +633,7 @@ export function registerProfiles(program: Command, ctx: Context): void {
 
   profiles
     .command("identity <id>")
-    .description("Preview the fingerprint persona the profile will launch with")
+    .description("Preview the browser settings the profile will start with")
     .action(async (id: string) => {
       const data = unwrap(
         await ctx.client().GET("/v1/profiles/{id}/identity", { params: { path: { id } } }),
