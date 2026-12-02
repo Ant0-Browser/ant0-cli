@@ -165,11 +165,33 @@ export function buildProgram(ctx: Context): Command {
         "screenshot, text, tabs); local connection only",
     )
     .command("serve")
-    .description("Serve MCP over stdio using an already-running local daemon")
-    .option("--stdio", "use the stdio MCP transport (required)")
-    .action(async (options: { stdio?: boolean }) => {
-      if (!options.stdio) throw new UsageError("mcp serve requires --stdio");
+    .description(
+      "Serve MCP over stdio using an already-running local daemon (--http is the desktop-local mode)",
+    )
+    .option("--stdio", "use the stdio MCP transport")
+    .option(
+      "--http",
+      "desktop-local mode, started by the Ant0 app: 127.0.0.1 only, --port is the listen port, " +
+        "the bearer token is the first line of stdin (requires --token-stdin)",
+    )
+    .option("--token-stdin", "read the HTTP bearer token from the first line of stdin")
+    .action(async (options: { stdio?: boolean; http?: boolean; tokenStdin?: boolean }) => {
+      if (options.http && options.stdio) throw new UsageError("use only one of --stdio and --http");
+      if (!options.stdio && !options.http) throw new UsageError("mcp serve requires --stdio");
       if (ctx.json) throw new UsageError("mcp serve does not accept --json");
+      if (options.http) {
+        if (!options.tokenStdin) throw new UsageError("mcp serve --http requires --token-stdin");
+        if (ctx.globals.port === undefined)
+          throw new UsageError("mcp serve --http requires --port");
+        if (
+          ctx.globals.credentialFile !== undefined ||
+          ctx.io.env.ANT0_API_KEY !== undefined ||
+          ctx.globals.apiKeyStdin === true
+        )
+          throw new UsageError("mcp serve --http uses the local token, not an API key");
+      } else if (options.tokenStdin) {
+        throw new UsageError("--token-stdin is only for mcp serve --http");
+      }
       const stdin = ctx.io.stdin ?? process.stdin;
       if (!(stdin instanceof Readable) || !(ctx.io.stdout instanceof Writable)) {
         throw new CliError("mcp: stdio streams required");
@@ -177,6 +199,22 @@ export function buildProgram(ctx: Context): Command {
       let mcp: typeof import("@ant0/mcp") | undefined;
       try {
         mcp = await import("@ant0/mcp");
+        if (options.http) {
+          // Here --port is the LISTEN port, not the daemon's: the daemon is found from the
+          // home (ant0d.pid), $ANT0D_HOST and $ANT0D_PORT, and the two must differ.
+          // The only stdout line in this mode, written after the bind succeeded (no token).
+          await mcp.serveDesktopLocalFromStdin(
+            stdin,
+            {
+              ...(ctx.globals.home !== undefined ? { home: ctx.globals.home } : {}),
+              listenPort: ctx.globals.port!,
+              env: ctx.io.env,
+              ...(ctx.io.signal ? { signal: ctx.io.signal } : {}),
+            },
+            (handle) => void ctx.io.stdout.write(`ant0: mcp: listening 127.0.0.1:${handle.port}\n`),
+          );
+          return;
+        }
         await mcp.serveStdio(
           {
             ...(ctx.globals.home !== undefined ? { home: ctx.globals.home } : {}),
@@ -192,6 +230,7 @@ export function buildProgram(ctx: Context): Command {
           ctx.runtime?.outputWorker,
         );
       } catch (error) {
+        if (mcp && error instanceof mcp.PortInUseFailure) throw new CliError("mcp: port in use");
         if (mcp && error instanceof mcp.McpFailure) {
           if (error.code === "unavailable")
             throw new DaemonNotRunningError("mcp: local daemon unavailable");
