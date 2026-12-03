@@ -6,7 +6,7 @@ declare const __ANT0_VERSION__: string | undefined;
 
 /** What `ant0 --version` prints: the Ant0 release this CLI belongs to, else the package version. */
 export const CLI_VERSION: string =
-  typeof __ANT0_VERSION__ === "string" ? __ANT0_VERSION__ : "0.3.22-beta.10";
+  typeof __ANT0_VERSION__ === "string" ? __ANT0_VERSION__ : "0.3.22";
 
 function majorMinor(version: string): string | undefined {
   return /^(\d+)\.(\d+)(?:\.|-|$)/.exec(version)?.slice(1, 3).join(".");

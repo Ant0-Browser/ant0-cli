@@ -4,7 +4,7 @@ This package depends on the packages below; npm installs them next to it. Each
 package's licence and notice files follow, copied unchanged from the package.
 
 ==============================================================================
-@ant0/mcp@0.3.22-beta.10 (BSD-3-Clause)
+@ant0/mcp@0.3.22 (BSD-3-Clause)
 ==============================================================================
 
 --- LICENSE ---
