@@ -1,6 +1,6 @@
 {
   "name": "@ant0/cli",
-  "version": "0.3.22-beta.9",
+  "version": "0.3.22-beta.10",
   "description": "The Ant0 command line: profiles, proxies, browsers and more, over the local Ant0 API.",
   "license": "BSD-3-Clause",
   "type": "module",
@@ -50,7 +50,7 @@
     "check:forbidden": "node scripts/check-forbidden.mjs"
   },
   "dependencies": {
-    "@ant0/mcp": "0.3.22-beta.9",
+    "@ant0/mcp": "0.3.22-beta.10",
     "commander": "15.0.0",
     "openapi-fetch": "0.17.0"
   },
